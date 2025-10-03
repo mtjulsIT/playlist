@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Spotify - Login</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body {
+  font-family: 'Baloo 2', cursive;
+  /* background: linear-gradient(120deg, #FFDEE9, #B5FFFC); */
+  background-image: url('bg.png');
+  background-size: cover;      /* Makes the image cover the entire background */
+  background-position: center; /* Centers the image */
+  background-repeat: no-repeat;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+    .login-card {
+      background-color: #fff0f5;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+    .login-card h2 {
+      color: #FF6B81;
+      margin-bottom: 1.5rem;
+    }
+    .form-control {
+      border-radius: 50px;
+      padding: 0.75rem 2.5rem 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .password-wrapper {
+      position: relative;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #FF6B81;
+    }
+    .btn-login {
+      background-color: #FF6B81;
+      border: none;
+      border-radius: 50px;
+      padding: 0.5rem 2rem;
+      color: #fff;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .btn-login:hover {
+      background-color: #ff85a2;
+    }
+    a {
+      color: #FF6B81;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <h2>Mini Spotify Login 🌸</h2>
+    <form id="loginForm">
+      <input type="text" class="form-control" id="username" name="username" placeholder="Username or Email">
+      <div class="password-wrapper">
+        <input type="password" class="form-control" id="password" name="password" placeholder="Password">
+        <i class="fa-solid fa-eye toggle-password"></i>
+      </div>
+      <button type="submit" class="btn btn-login w-100">Login</button>
+    </form>
+    <p class="mt-3">Don't have an account? <a href="register.html">Register</a></p>
+  </div>
+
+  <!-- Error Modal -->
+  <div class="modal fade" id="loginErrorModal" tabindex="-1" aria-labelledby="loginErrorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:20px;">
+        <div class="modal-header" style="border-bottom:none;">
+          <h5 class="modal-title" id="loginErrorModalLabel">Oops! ❌</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          Invalid username or password! 🌸
+        </div>
+        <div class="modal-footer" style="border-top:none; justify-content:center;">
+          <button type="button" class="btn btn-danger rounded-pill px-4" data-bs-dismiss="modal">Try Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal fade" id="loginSuccessModal" tabindex="-1" aria-labelledby="loginSuccessModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:20px;">
+        <div class="modal-header" style="border-bottom:none;">
+          <h5 class="modal-title" id="loginSuccessModalLabel">Welcome! 🌸</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          You have successfully logged in! 🎶
+        </div>
+        <div class="modal-footer" style="border-top:none; justify-content:center;">
+          <button id="goToLandingBtn" type="button" class="btn btn-success rounded-pill px-4">Go to MiniSpotify</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    $(document).ready(function () {
+
+      // Toggle password visibility
+      $(".toggle-password").click(function() {
+        const passwordField = $("#password");
+        const type = passwordField.attr("type") === "password" ? "text" : "password";
+        passwordField.attr("type", type);
+        $(this).toggleClass("fa-eye fa-eye-slash");
+      });
+
+      // Form validation
+      $("#loginForm").validate({
+        rules: { username: "required", password: "required" },
+        messages: { username: "Enter your username/email", password: "Enter your password" },
+        submitHandler: function () {
+          const inputUsername = $("#username").val();
+          const inputPassword = $("#password").val();
+          const storedUser = JSON.parse(localStorage.getItem("user"));
+
+          if (storedUser && (inputUsername === storedUser.email || inputUsername === storedUser.fullname) && inputPassword === storedUser.password) {
+            localStorage.setItem("loggedIn", storedUser.fullname);
+            
+            // Show success modal
+            var successModal = new bootstrap.Modal(document.getElementById('loginSuccessModal'));
+            successModal.show();
+
+            $("#goToLandingBtn").click(function () {
+              window.location.href = "landing.html";
+            });
+          } else {
+            // Show error modal
+            var errorModal = new bootstrap.Modal(document.getElementById('loginErrorModal'));
+            errorModal.show();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
